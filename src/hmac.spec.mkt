@@ -1,0 +1,23 @@
+use sha2::Sha256;
+
+/// Incremental HMAC-SHA-256 state for a single message.
+pub struct HmacSha256 {
+    inner: Sha256,
+    outer_pad: [u8; 64],
+}
+
+/// Start a new message. Keys longer than a SHA-256 block are hashed first.
+pub fn new(key: &[u8]) -> HmacSha256;
+
+/// Append bytes in order, including across SHA-256 block boundaries.
+pub fn update(ctx: &mut HmacSha256, message: &[u8]);
+
+/// Compute the current full tag without consuming the prefix.
+pub fn finalize(ctx: &HmacSha256) -> [u8; 32];
+
+/// Compute a full tag for a complete message.
+pub fn authenticate(key: &[u8], message: &[u8]) -> [u8; 32];
+
+/// Compare a supplied full tag to the tag of the current prefix.
+pub fn verify(ctx: &HmacSha256, tag: &[u8]) -> bool
+    ensures result ==> tag.len() == 32;
